@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Proph AI - Ultimate High-Prediction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/phosphor-icons"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+
+    <style>
+        /* --- RESET & VARIABLES --- */
+        :root {
+            --cyan: #06b6d4;
+            --gold: #fccb5d;
+            --purple: #a78bfa;
+            --deep-purple: #7c3aed;
+            --bg-dark: #050510;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #bg-video {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover; z-index: -5; filter: brightness(0.4) contrast(1.1);
+            transform: translateZ(0); will-change: transform;
+        }
+
+        .ambient-glow {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 100%; height: 100%; z-index: -2; pointer-events: none;
+            background: radial-gradient(circle at 20% 30%, rgba(124, 58, 237, 0.15) 0%, transparent 60%),
+                        radial-gradient(circle at 80% 70%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+            filter: blur(100px);
+        }
+
+        .text-gradient { background: linear-gradient(to right, var(--cyan), var(--purple), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; }
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        /* --- BUTTONS --- */
+        .btn-glow { background: linear-gradient(135deg, var(--purple), var(--deep-purple)); color: white; border: none; padding: 12px 35px; border-radius: 12px; font-family: 'Orbitron'; cursor: pointer; transition: 0.3s; font-weight: 700; letter-spacing: 1px; }
+        .btn-glow:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--deep-purple); }
+        .btn-glow:active { transform: scale(0.95); }
+
+        .btn-sim {
+            background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%), linear-gradient(90deg, #5b21b6, #4c1d95);
+            color: white; border: 1px solid rgba(167, 139, 250, 0.5); padding: 12px 40px;
+            border-radius: 8px; font-family: 'Orbitron'; font-weight: 700; font-size: 0.9rem; letter-spacing: 1px;
+            cursor: pointer; position: relative; overflow: hidden; transition: 0.3s;
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.4), inset 0 0 10px rgba(255,255,255,0.1); text-transform: uppercase;
+        }
+        .btn-sim:hover { box-shadow: 0 0 25px rgba(124, 58, 237, 0.6); transform: translateY(-2px); }
+        .btn-sim:active { transform: translateY(1px); }
+
+        /* --- NEW BACK TO TOP BUTTON --- */
+        .back-to-top {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px); /* Start Hidden */
+            background: rgba(10, 10, 25, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(167, 139, 250, 0.6);
+            padding: 12px 35px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            clip-path: polygon(
+                15px 0, 100% 0, 
+                100% calc(100% - 15px), calc(100% - 15px) 100%, 
+                0 100%, 0 15px
+            );
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.3), inset 0 0 15px rgba(124, 58, 237, 0.1);
+            transition: 0.3s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .back-to-top i { font-size: 1.1rem; color: var(--gold); }
+        
+        .back-to-top:hover {
+            background: rgba(124, 58, 237, 0.3);
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.6), inset 0 0 20px rgba(124, 58, 237, 0.2);
+            border-color: var(--purple);
+        }
+        
+        .back-to-top.visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* --- GLASS PANEL GENERIC --- */
+        .glass-panel {
+            background: rgba(10, 10, 25, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px;
+        }
+
+        /* --- HERO --- */
+        .hero { min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 100px;}
+        .search-wrapper { position: relative; width: 90%; max-width: 650px; margin-top: 40px; }
+        .glass-input-container { display: flex; align-items: center; padding: 10px; border-radius: 18px; }
+        .glass-input-container input { background: transparent; border: none; color: white; flex-grow: 1; padding: 10px; font-size: 1.2rem; outline: none; font-family: 'Rajdhani'; }
+
+
+        /* --- FEATURES SECTION --- */
+        .features-section { padding: 50px 5% 100px; perspective: 1500px; }
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 40px; max-width: 1400px; margin: 0 auto; }
+        .feature-card { padding: 40px; display: flex; flex-direction: column; justify-content: space-between; height: 420px; transition: all 0.4s ease; background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(10,10,20,0.4) 100%); backdrop-filter: blur(30px); border-top: 1px solid rgba(255,255,255,0.4); border-left: 1px solid rgba(255,255,255,0.2); border-right: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 30px rgba(0,0,0,0.2); position: relative; overflow: hidden; }
+        .feature-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at top left, var(--theme-color-dim), transparent 60%); opacity: 0.4; pointer-events: none; transition: 0.4s; }
+        .feature-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 30px 60px rgba(0,0,0,0.6), inset 0 0 20px var(--theme-color-dim); border-top-color: var(--theme-color); }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; position: relative; z-index: 2; }
+        .main-icon { font-size: 4rem; filter: drop-shadow(0 0 20px var(--theme-color-dim)); }
+        .tech-visual { width: 140px; height: 100px; }
+        .tech-visual svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 8px var(--theme-color-dim)); }
+        .card-content { position: relative; z-index: 2; }
+        .card-content h3 { font-size: 1.5rem; margin-bottom: 15px; letter-spacing: 1px; color: #ffffff; text-transform: uppercase; font-weight: 700; }
+        .card-content p { color: #94a3b8; line-height: 1.6; font-size: 1.05rem; }
+        .card-blue { --theme-color: #06b6d4; --theme-color-dim: rgba(6, 182, 212, 0.3); }
+        .card-gold { --theme-color: #fccb5d; --theme-color-dim: rgba(252, 203, 93, 0.3); }
+        .card-purple { --theme-color: #d946ef; --theme-color-dim: rgba(217, 70, 239, 0.3); }
+
+
+        /* --- SIMULATION SECTION --- */
+        .sim-section { padding: 50px 5%; display: flex; justify-content: center; margin-bottom: 50px; }
+        .sim-panel { width: 100%; max-width: 1100px; height: 600px; position: relative; padding: 40px 50px; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 50%, rgba(20, 20, 40, 0.4) 0%, rgba(5, 5, 10, 0.9) 100%); border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+        .sim-panel::before { content: ''; position: absolute; inset: 0; border-radius: 20px; padding: 2px; background: linear-gradient(135deg, var(--purple), var(--gold), var(--purple)); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; opacity: 0.6; }
+        .sim-header { position: absolute; top: 40px; left: 50px; z-index: 10; text-align: left; }
+        .sim-title { font-size: 1.4rem; color: #cbd5e1; margin-bottom: 15px; font-weight: 500; opacity: 0.9; }
+        .sim-stat-label { color: #64748b; font-size: 0.8rem; letter-spacing: 2px; font-weight: 700; margin-bottom: 5px; }
+        .sim-big-stat { font-size: 4rem; color: #fff6d6; text-shadow: 0 0 20px rgba(245, 158, 11, 0.5); font-weight: 700; line-height: 1; transition: all 0.3s; }
+        .graph-container { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+        .graph-svg { width: 100%; height: 100%; overflow: visible; }
+        .grid-line { stroke: rgba(255,255,255,0.05); stroke-width: 1; vector-effect: non-scaling-stroke; }
+        .graph-path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+        .path-purple { stroke: url(#strokePurple); stroke-width: 6; filter: drop-shadow(0 0 15px rgba(124, 58, 237, 0.6)) drop-shadow(0 20px 40px rgba(124, 58, 237, 0.3)); }
+        .path-gold { stroke: url(#strokeGold); stroke-width: 6; filter: drop-shadow(0 0 15px rgba(245, 158, 11, 0.6)) drop-shadow(0 20px 40px rgba(245, 158, 11, 0.3)); }
+        .node-dot { fill: #fff; filter: drop-shadow(0 0 10px white); }
+        .particle { position: absolute; width: 4px; height: 4px; background: #fff; border-radius: 50%; box-shadow: 0 0 10px var(--gold); pointer-events: none; mix-blend-mode: overlay; }
+        .sim-controls { position: absolute; bottom: 40px; left: 50px; right: 50px; display: flex; align-items: flex-end; justify-content: space-between; z-index: 10; }
+        .sim-stats-group { display: flex; gap: 40px; }
+        .sim-stat-item { text-align: left; }
+        .sim-stat-title { color: #94a3b8; font-size: 0.75rem; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 1px; }
+        .rect-indicator { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+        .rect-purple { background: var(--purple); box-shadow: 0 0 8px var(--purple); }
+        .rect-gold { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+        .sim-stat-value { font-size: 1.1rem; font-weight: 700; color: #fff; transition: all 0.3s; }
+
+        /* --- FOOTER STYLES --- */
+        .site-footer {
+            background: linear-gradient(to bottom, #050510, #000000);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 80px 5% 40px;
+            margin-top: auto;
+            position: relative;
+            z-index: 10;
+        }
+        .footer-content { max-width: 1200px; margin: 0 auto; }
+        .footer-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 30px; margin-bottom: 60px; }
+        .footer-brand h2 { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; font-weight: 900; color: var(--purple); text-shadow: 0 0 20px rgba(167, 139, 250, 0.5); letter-spacing: 1px; display: flex; align-items: flex-start; gap: 10px; }
+        .brain-icon-glow { filter: drop-shadow(0 0 10px var(--purple)); }
+        .newsletter-container { display: flex; align-items: center; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(252, 203, 93, 0.3); border-radius: 12px; padding: 5px 5px 5px 20px; box-shadow: 0 0 15px rgba(252, 203, 93, 0.1), inset 0 0 20px rgba(0,0,0,0.5); width: 100%; max-width: 450px; position: relative; }
+        .newsletter-container::before { content: ''; position: absolute; inset: -1px; border-radius: 12px; padding: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+        .newsletter-container input { background: transparent; border: none; color: #ccc; outline: none; flex-grow: 1; font-family: 'Rajdhani'; font-size: 1.1rem; }
+        .btn-subscribe { background: linear-gradient(90deg, #6d28d9, #4c1d95); color: white; border: 1px solid rgba(167, 139, 250, 0.5); padding: 10px 25px; border-radius: 8px; font-family: 'Orbitron'; font-weight: 700; letter-spacing: 1px; cursor: pointer; box-shadow: 0 0 15px rgba(109, 40, 217, 0.4); transition: 0.3s; }
+        .btn-subscribe:hover { box-shadow: 0 0 25px rgba(109, 40, 217, 0.7); transform: scale(1.02); }
+        .footer-bottom { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 40px; }
+        .footer-links-grid { display: flex; gap: 80px; flex-wrap: wrap; }
+        .footer-col { display: flex; flex-direction: column; gap: 20px; }
+        .col-header { color: var(--gold); font-family: 'Orbitron'; font-size: 1.1rem; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+        .col-header i { font-size: 1.2rem; }
+        .link-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+        .link-list li a { color: #94a3b8; text-decoration: none; font-size: 1rem; display: flex; align-items: center; gap: 8px; transition: 0.3s; }
+        .link-list li a i { font-size: 1.1rem; opacity: 0.7; }
+        .link-list li a:hover { color: var(--cyan); padding-left: 5px; }
+        .link-list li a:hover i { color: var(--cyan); opacity: 1; }
+        .social-icons { display: flex; gap: 20px; align-items: center; }
+        .social-icons a { color: var(--purple); font-size: 2rem; transition: 0.3s; filter: drop-shadow(0 0 5px rgba(167, 139, 250, 0.3)); }
+        .social-icons a:hover { color: #fff; filter: drop-shadow(0 0 15px var(--purple)); transform: translateY(-3px); }
+        .copyright { text-align: center; margin-top: 60px; color: #475569; font-size: 0.9rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px; }
+        @media (max-width: 768px) { .footer-top { flex-direction: column; align-items: flex-start; } .newsletter-container { width: 100%; max-width: none; } .footer-bottom { flex-direction: column; } .footer-links-grid { gap: 40px; width: 100%; justify-content: space-between; } }
+
+    </style>
+</head>
+<body>
+
+    <video autoplay muted loop playsinline preload="auto" id="bg-video">
+        <source src="SPHERE.mp4" type="video/mp4">
+    </video>
+
+    <div class="ambient-glow"></div>
+
+    <section class="hero">
+        <div class="hero-content-wrapper">
+            <h2 class="orbitron" style="color: var(--purple); letter-spacing: 3px; font-weight: 700;">SHAPE YOUR FUTURE TODAY.</h2>
+            <h1 class="orbitron" style="font-size: 4rem; margin-top: 10px;">Do you want to know <br>THE <span class="text-gradient">PROPH AI ?</span></h1>
+        </div>
+
+        <div class="search-wrapper">
+            <div class="glass-input-container glass-panel">
+                <i class="ph ph-magnifying-glass" style="font-size: 1.5rem; color: #9ca3af; margin-left: 10px;"></i>
+                <input type="text" placeholder="Ask the Oracle...">
+                <button class="btn-glow" id="analyzeBtn">ANALYZE</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="features-section">
+        <div class="cards-grid">
+            <div class="feature-card card-blue js-tilt scroll-card">
+                <div class="card-header">
+                    <div class="main-icon" style="color: var(--cyan);"><i class="ph ph-brain"></i></div>
+                    <div class="tech-visual">
+                        <svg viewBox="0 0 100 60">
+                            <defs>
+                                <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.6"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/></linearGradient>
+                            </defs>
+                            <line x1="10" y1="5" x2="10" y2="55" stroke="rgba(255,255,255,0.3)" stroke-width="0.5"/>
+                            <line x1="10" y1="55" x2="95" y2="55" stroke="rgba(255,255,255,0.3)" stroke-width="0.5"/>
+                            <path d="M10,55 L25,40 L45,48 L65,20 L80,28 L95,10 V55 H10" fill="url(#blueGrad)" />
+                            <polyline points="10,55 25,40 45,48 65,20 80,28 95,10" fill="none" stroke="#06b6d4" stroke-width="2" />
+                            <circle cx="25" cy="40" r="1.5" fill="#fff" /><circle cx="65" cy="20" r="1.5" fill="#fff" /><circle cx="95" cy="10" r="1.5" fill="#fff" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="orbitron">QUANTUM PREDICTIVE MODELING</h3>
+                    <p>Harnesses advanced algorithms to forecast market trends with unprecedented accuracy using neural networks.</p>
+                </div>
+            </div>
+            <div class="feature-card card-gold js-tilt scroll-card">
+                <div class="card-header">
+                    <div class="main-icon" style="color: var(--gold);"><i class="ph ph-clock-countdown"></i></div>
+                    <div class="tech-visual">
+                        <svg viewBox="0 0 100 60">
+                            <path d="M10,20 Q40,20 50,30" fill="none" stroke="rgba(252, 203, 93, 0.5)" stroke-width="1" stroke-dasharray="2,2" />
+                            <path d="M10,40 Q40,40 50,30" fill="none" stroke="rgba(252, 203, 93, 0.5)" stroke-width="1" stroke-dasharray="2,2" />
+                            <path d="M10,30 L50,30" fill="none" stroke="var(--gold)" stroke-width="2" />
+                            <circle cx="75" cy="30" r="20" fill="none" stroke="var(--gold)" stroke-width="1" opacity="0.8"/>
+                            <ellipse cx="75" cy="30" rx="20" ry="8" fill="none" stroke="var(--gold)" stroke-width="0.5" opacity="0.5" />
+                            <ellipse cx="75" cy="30" rx="8" ry="20" fill="none" stroke="var(--gold)" stroke-width="0.5" opacity="0.5" />
+                            <circle cx="50" cy="30" r="3" fill="#fff" style="filter: drop-shadow(0 0 5px var(--gold));"/>
+                            <rect x="20" y="28" width="4" height="4" fill="#fff"><animate attributeName="x" from="10" to="50" dur="1s" repeatCount="indefinite" /></rect>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="orbitron">REAL-TIME DATA INGESTION</h3>
+                    <p>Process live data streams from global sources for up-to-the-second insights across all sectors.</p>
+                </div>
+            </div>
+            <div class="feature-card card-purple js-tilt scroll-card">
+                <div class="card-header">
+                    <div class="main-icon" style="color: var(--magenta);"><i class="ph ph-chat-teardrop-text"></i></div>
+                    <div class="tech-visual">
+                        <svg viewBox="0 0 100 60">
+                            <defs><linearGradient id="barGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#d946ef"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs>
+                            <circle cx="10" cy="15" r="3" fill="rgba(255,255,255,0.5)" /><circle cx="15" cy="30" r="3" fill="rgba(255,255,255,0.5)" /><circle cx="10" cy="45" r="3" fill="rgba(255,255,255,0.5)" />
+                            <path d="M25,30 L60,30" stroke="url(#barGrad)" stroke-width="2" marker-end="url(#arrowhead)" /><polygon points="60,25 65,30 60,35" fill="#d946ef" />
+                            <rect x="70" y="10" width="25" height="6" rx="2" fill="url(#barGrad)" opacity="0.4" /><rect x="70" y="20" width="15" height="6" rx="2" fill="url(#barGrad)" opacity="0.6" /><rect x="70" y="30" width="28" height="6" rx="2" fill="url(#barGrad)" opacity="0.8" /><rect x="70" y="40" width="10" height="6" rx="2" fill="url(#barGrad)" opacity="1" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="orbitron">GLOBAL SENTIMENT DECODING</h3>
+                    <p>Analyze millions of social & news signals to gauge public perception instantly using NLP.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="sim-section">
+        <div class="sim-panel scroll-card">
+            <div class="sim-header">
+                <h3 class="sim-title">Market Simulation</h3>
+                <div>
+                    <div class="sim-stat-label orbitron">PROJECTED GROWTH:</div>
+                    <div class="sim-big-stat orbitron" id="mainStat">+145%</div>
+                </div>
+            </div>
+            <div class="graph-container" id="simulationGraph">
+                <svg class="graph-svg" viewBox="0 0 1200 600" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="strokePurple" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#7c3aed" /><stop offset="50%" style="stop-color:#a78bfa" /><stop offset="100%" style="stop-color:#7c3aed" /></linearGradient>
+                        <linearGradient id="strokeGold" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#d97706" /><stop offset="50%" style="stop-color:#fbbf24" /><stop offset="100%" style="stop-color:#d97706" /></linearGradient>
+                    </defs>
+                    <g opacity="0.3"><line x1="200" y1="50" x2="200" y2="550" class="grid-line" /><line x1="400" y1="50" x2="400" y2="550" class="grid-line" /><line x1="600" y1="50" x2="600" y2="550" class="grid-line" /><line x1="800" y1="50" x2="800" y2="550" class="grid-line" /><line x1="1000" y1="50" x2="1000" y2="550" class="grid-line" /></g>
+                    <path class="graph-path path-purple" id="wavePurple" d="M0,450 C200,250 400,450 600,350 C800,250 1000,350 1200,100" />
+                    <path class="graph-path path-gold" id="waveGold" d="M0,500 C250,450 450,200 600,200 C800,200 900,400 1200,50" />
+                    <circle cx="600" cy="350" r="6" class="node-dot" opacity="0.8"><animate attributeName="opacity" values="0.4;1;0.4" dur="3s" repeatCount="indefinite" /></circle>
+                    <circle cx="850" cy="300" r="8" class="node-dot"><animate attributeName="r" values="6;9;6" dur="2s" repeatCount="indefinite" /><animate attributeName="opacity" values="0.7;1;0.7" dur="2s" repeatCount="indefinite" /></circle>
+                </svg>
+            </div>
+            <div class="sim-controls">
+                <div class="sim-stats-group">
+                    <div class="sim-stat-item"><div class="sim-stat-title"><span class="rect-indicator rect-purple"></span> Market Value:</div><div class="sim-stat-value orbitron" id="stat1">+$2.6%</div></div>
+                    <div class="sim-stat-item"><div class="sim-stat-title"><span class="rect-indicator rect-gold"></span> Net Economies:</div><div class="sim-stat-value orbitron" id="stat2">+79.0%</div></div>
+                </div>
+                <button class="btn-sim" id="runSimBtn">RUN NEW SIMULATION</button>
+                <div class="sim-stats-group" style="text-align: right;">
+                    <div class="sim-stat-item"><div class="sim-stat-title" style="justify-content: flex-end;">Net Estimate: <span class="rect-indicator rect-purple" style="margin-left:6px; margin-right:0;"></span></div><div class="sim-stat-value orbitron" id="stat3">+14.5%</div></div>
+                    <div class="sim-stat-item"><div class="sim-stat-title" style="justify-content: flex-end;">Net Volume: <span class="rect-indicator rect-gold" style="margin-left:6px; margin-right:0;"></span></div><div class="sim-stat-value orbitron" id="stat4">+$10.7%</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="back-to-top" id="backTopBtn">
+        <i class="ph ph-arrow-up"></i> BACK TO TOP
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <h2>THE PROPH AI <i class="ph ph-brain brain-icon-glow" style="font-size: 0.6em; margin-bottom: 20px;"></i></h2>
+                </div>
+                <div class="newsletter-container">
+                    <input type="email" placeholder="Subscribe to Newsletter">
+                    <button class="btn-subscribe" onclick="alert('Welcome to The Proph AI Inner Circle.')">SUBSCRIBE</button>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-links-grid">
+                    <div class="footer-col">
+                        <div class="col-header"><i class="ph ph-cpu"></i> PRODUCT</div>
+                        <ul class="link-list">
+                            <li><a href="#" onclick="return false;"><i class="ph ph-gear"></i> Features</a></li>
+                            <li><a href="#" onclick="return false;"><i class="ph ph-currency-dollar"></i> Pricing</a></li>
+                            <li><a href="#" onclick="return false;"><i class="ph ph-code"></i> API</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <div class="col-header"><i class="ph ph-user-circle"></i> PROFILE</div>
+                        <ul class="link-list">
+                            <li><a href="https://prakharpandey0212.github.io/portfolio-project/" target="_blank"><i class="ph ph-user"></i> Portfolio (About)</a></li>
+                            <li><a href="mailto:prakharpg0212@gmail.com"><i class="ph ph-envelope"></i> Contact Me</a></li>
+                            <li><span style="color:#94a3b8; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;"><i class="ph ph-student"></i> Bansal Institute, Lko</span></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <div class="col-header"><i class="ph ph-book"></i> RESOURCES</div>
+                        <ul class="link-list">
+                            <li><a href="#" onclick="return false;"><i class="ph ph-book-open"></i> Blog</a></li>
+                            <li><a href="#" onclick="return false;"><i class="ph ph-file-text"></i> Documentation</a></li>
+                            <li><a href="#" onclick="return false;"><i class="ph ph-chat-circle"></i> Community</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="social-icons">
+                    <a href="#"><i class="ph ph-twitter-logo"></i></a>
+                    <a href="https://www.linkedin.com/in/prakhar0212" target="_blank"><i class="ph ph-linkedin-logo"></i></a>
+                    <a href="https://github.com/prakharpandey0212" target="_blank"><i class="ph ph-github-logo"></i></a>
+                </div>
+            </div>
+            <div class="copyright">
+                © 2026 The Proph AI. All rights reserved by Proph AI.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+        // --- Animations ---
+        const cards = document.querySelectorAll('.scroll-card');
+        cards.forEach((card, index) => {
+            gsap.fromTo(card, { opacity: 0, y: 50 }, {
+                opacity: 1, y: 0, duration: 0.8, delay: index * 0.1,
+                scrollTrigger: { trigger: card, start: "top 85%", toggleActions: "play none none reverse" }
+            });
+        });
+
+        document.querySelectorAll('.js-tilt').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                gsap.to(card, { duration: 0.5, rotationX: ((y - rect.height/2) / rect.height/2) * -8, rotationY: ((x - rect.width/2) / rect.width/2) * 8, scale: 1.02, ease: 'power1.out' });
+            });
+            card.addEventListener('mouseleave', () => { gsap.to(card, { duration: 0.8, rotationX: 0, rotationY: 0, scale: 1, ease: 'elastic.out(1, 0.5)' }); });
+        });
+
+        const purpleWave = document.getElementById('wavePurple');
+        const goldWave = document.getElementById('waveGold');
+        
+        // Store Tweens to control them later
+        let purpleTween = gsap.to(purpleWave, { attr: { d: "M0,430 C200,270 400,430 600,330 C800,230 1000,370 1200,120" }, duration: 6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        let goldTween = gsap.to(goldWave, { attr: { d: "M0,520 C250,430 450,220 600,220 C800,180 900,380 1200,70" }, duration: 7, delay: 0.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+        const graphContainer = document.getElementById('simulationGraph');
+        for (let i = 0; i < 40; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            graphContainer.appendChild(particle);
+            const x = gsap.utils.random(10, 90);
+            const y = gsap.utils.random(20, 80);
+            const size = gsap.utils.random(2, 5);
+            gsap.set(particle, { left: x + '%', top: y + '%', width: size, height: size, opacity: gsap.utils.random(0, 0.8) });
+            gsap.to(particle, { y: gsap.utils.random(-100, 100), x: gsap.utils.random(-50, 50), opacity: 0, duration: gsap.utils.random(3, 8), ease: "power1.out", repeat: -1, yoyo: true, delay: gsap.utils.random(0, 5) });
+        }
+
+        // --- FUNCTIONALITY UPDATES ---
+
+        // 1. ANALYZE BUTTON (Redirect)
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        analyzeBtn.addEventListener('click', () => {
+            // Adding a small visual feedback before redirect
+            analyzeBtn.innerText = "PROCESSING...";
+            gsap.to(analyzeBtn, {scale: 0.95, duration: 0.1, yoyo: true, repeat: 1, onComplete: () => {
+                window.location.href = 'https://prophai-frontend.vercel.app';
+            }});
+        });
+
+        // 2. SIMULATION LOGIC (Dynamic Graph & Stats)
+        const runSimBtn = document.getElementById('runSimBtn');
+        const mainStat = document.getElementById('mainStat');
+        const smallStats = [
+            document.getElementById('stat1'),
+            document.getElementById('stat2'),
+            document.getElementById('stat3'),
+            document.getElementById('stat4')
+        ];
+
+        runSimBtn.addEventListener('click', () => {
+            // Visual feedback on button
+            const originalText = runSimBtn.innerText;
+            runSimBtn.innerText = "CALCULATING...";
+            runSimBtn.style.pointerEvents = "none"; // prevent double click
+            
+            // Randomize Graph Paths slightly to look "new"
+            // We create a random path string generator for variation
+            const randomY = () => Math.floor(Math.random() * 300) + 100;
+            const newPurplePath = `M0,${randomY()} C200,${randomY()} 400,${randomY()} 600,${randomY()} 800,${randomY()} 1000,${randomY()} 1200,${randomY()}`;
+            const newGoldPath = `M0,${randomY()} C250,${randomY()} 450,${randomY()} 600,${randomY()} 800,${randomY()} 900,${randomY()} 1200,${randomY()}`;
+
+            // Animate waves to new state quickly then resume floating
+            purpleTween.kill();
+            goldTween.kill();
+
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    // Resume floating animations after "simulation"
+                    purpleTween = gsap.to(purpleWave, { attr: { d: "M0,430 C200,270 400,430 600,330 C800,230 1000,370 1200,120" }, duration: 6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+                    goldTween = gsap.to(goldWave, { attr: { d: "M0,520 C250,430 450,220 600,220 C800,180 900,380 1200,70" }, duration: 7, delay: 0.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+                    
+                    runSimBtn.innerText = originalText;
+                    runSimBtn.style.pointerEvents = "all";
+                }
+            });
+
+            tl.to(purpleWave, { attr: { d: newPurplePath }, duration: 0.5, ease: "power2.inOut" })
+              .to(goldWave, { attr: { d: newGoldPath }, duration: 0.5, ease: "power2.inOut" }, "<");
+
+            // Randomize Stats with count-up animation
+            const generateStat = () => (Math.random() * 100).toFixed(1);
+            
+            // Main Stat Animation
+            const targetMain = Math.floor(Math.random() * 300) + 50;
+            gsap.to(mainStat, {
+                innerText: targetMain,
+                duration: 1,
+                snap: { innerText: 1 },
+                onUpdate: function() {
+                    mainStat.innerText = "+" + Math.ceil(this.targets()[0].innerText) + "%";
+                }
+            });
+
+            // Small Stats Animation
+            smallStats.forEach(stat => {
+                const isMoney = stat.innerText.includes('$');
+                const targetVal = generateStat();
+                gsap.to({}, {
+                    duration: 1,
+                    onUpdate: function() {
+                        // Fake random numbers ticking
+                        stat.innerText = (isMoney ? "+$" : "+") + (Math.random() * 100).toFixed(1) + "%";
+                    },
+                    onComplete: function() {
+                        stat.innerText = (isMoney ? "+$" : "+") + targetVal + "%";
+                    }
+                });
+            });
+        });
+
+        // --- BACK TO TOP LOGIC ---
+        const backTopBtn = document.getElementById('backTopBtn');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backTopBtn.classList.add('visible');
+            } else {
+                backTopBtn.classList.remove('visible');
+            }
+        });
+
+        backTopBtn.addEventListener('click', () => {
+            gsap.to(window, { duration: 1, scrollTo: { y: 0 }, ease: "power2.inOut" });
+        });
+
+    </script>
+</body>
+</html>
